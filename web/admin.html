@@ -17,6 +17,7 @@ h1{font:700 26px/1.1 Georgia,serif;margin:0 0 4px}
 .filtro{border:1.5px solid var(--borde);background:transparent;color:inherit;border-radius:999px;padding:8px 14px;font:600 14px system-ui;cursor:pointer}
 .filtro[aria-pressed=true]{border-color:var(--azul);color:var(--azul)}
 .tarjeta{display:grid;grid-template-columns:96px 1fr;gap:14px;background:var(--tarjeta);border:1px solid var(--borde);border-radius:16px;padding:14px;margin:10px 0}
+.tarjeta.sinfoto{grid-template-columns:1fr}
 .tarjeta .mini{width:96px;height:132px;object-fit:cover;border-radius:10px;border:1px solid var(--borde);cursor:zoom-in;background:var(--fondo)}
 .tarjeta h3{margin:0 0 2px;font-size:17px}
 .datos{color:var(--suave);font-size:14px;word-break:break-word}
@@ -157,7 +158,7 @@ select{width:100%;padding:12px;border-radius:10px;border:1.5px solid var(--borde
       s.cursos.forEach(c => { const ch = document.createElement('span'); ch.className = 'chip'; ch.textContent = curso(c).corto; t.querySelector('.cursos').append(ch); });
       t.querySelector('.dExtra').textContent = [s.cargo && ('Pagado con Culqi (' + (s.metodo === 'culqi-yape' ? 'Yape' : 'tarjeta') + ') · ' + s.cargo), s.operacion && ('Operación ' + s.operacion), s.estado === 'aprobada' && (s.cuenta_nueva ? 'Cuenta nueva' : 'Cuenta que ya existía'), s.motivo && ('Motivo: ' + s.motivo)].filter(Boolean).join(' · ');
       t.querySelector('.nota').textContent = s.nota || '';
-      if (s.foto) cargarFoto(s.id, t.querySelector('.mini')); else t.querySelector('.mini').remove();
+      if (s.foto) cargarFoto(s.id, t.querySelector('.mini')); else { t.querySelector('.mini').remove(); t.classList.add('sinfoto'); }
       const acc = t.querySelector('.acciones');
       const boton = (txt, cls, fn) => { const b = document.createElement('button'); b.className = cls; b.textContent = txt; b.onclick = fn; acc.append(b); return b; };
       if (s.estado === 'pendiente') {

@@ -4,12 +4,51 @@ Servicio en Go que cobra con **Culqi** (tarjeta o Yape) y, si el pago se aprueba
 
 ## Cómo funciona
 
-1. El navegador abre el **Checkout v4** de Culqi con la llave pública y recibe un token (`tkn_…` para tarjeta, `ype_…` para Yape).
-2. La página manda el token a `POST /api/pago` junto con los datos del alumno.
-3. El servidor calcula el monto: nunca lo toma del navegador. Luego crea el cargo con la llave privada.
-4. Si el antifraude pide **3DS**, la página corre Culqi3DS y vuelve a llamar con esos parámetros.
-5. Con el cargo aprobado, el servidor inscribe al alumno con `POST /api/v1/interno/inscripcion` del LMS.
-   Si el LMS falla después de cobrar, la solicitud queda pendiente con el id del cargo, para aprobarla desde el panel.
+Capturas reales del servicio corriendo en local con llaves de prueba de Culqi. El pago de las capturas es de prueba: no se cobró dinero.
+
+### 1. El alumno elige su plan y su curso
+
+Un curso o un paquete de 3. Cada curso muestra qué incluye.
+
+![Paso 1: plan y curso](docs/capturas/1-cursos.png)
+
+### 2. Elige cómo pagar
+
+«Tarjeta o Yape en línea» paga con Culqi y entra al aula al instante. «Yapear y adjuntar la captura» queda para revisión manual.
+
+![Paso 2: medio de pago](docs/capturas/2-medio-de-pago.png)
+
+### 3. Deja sus datos
+
+Nombre, correo (con él entra al aula) y WhatsApp.
+
+![Paso 3: datos del alumno](docs/capturas/3-datos.png)
+
+### 4. Paga en el Checkout de Culqi con tarjeta…
+
+El navegador abre el **Checkout v4** de Culqi con la llave pública y recibe un token (`tkn_…`). Los datos de la tarjeta no pasan por este servidor.
+
+![Checkout de Culqi con tarjeta](docs/capturas/4-checkout-tarjeta.png)
+
+### 5. …o con Yape
+
+Con Yape, el alumno aprueba la compra con el código de su app y el Checkout devuelve un token `ype_…`.
+
+![Checkout de Culqi con Yape](docs/capturas/5-checkout-yape.png)
+
+### 6. El servidor cobra e inscribe
+
+La página manda el token a `POST /api/pago` junto con los datos del alumno. El servidor calcula el monto (nunca lo toma del navegador) y crea el cargo con la llave privada. Si el antifraude pide **3DS**, la página corre Culqi3DS y vuelve a llamar con esos parámetros.
+
+Con el cargo aprobado, inscribe al alumno con `POST /api/v1/interno/inscripcion` del LMS y le muestra el botón para entrar al aula y el código del cargo. Si el LMS falla después de cobrar, la solicitud queda pendiente con el id del cargo, para aprobarla desde el panel.
+
+![Pago aprobado](docs/capturas/6-pago-aprobado.png)
+
+### 7. El pago queda en el panel
+
+En `/admin` cada inscripción pagada con Culqi aparece aprobada, con el método (tarjeta o Yape), el código del cargo y si la cuenta es nueva. Desde ahí se manda el enlace por WhatsApp.
+
+<img src="docs/capturas/7-panel.png" alt="Panel de administración con el pago de Culqi" width="460">
 
 Reglas de seguridad:
 
