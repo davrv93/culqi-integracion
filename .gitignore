@@ -1,0 +1,6 @@
+*.env
+.env*
+inscripcion-web
+culqi-integracion
+/datos/
+.DS_Store

@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inscripción · Cursos web JMD</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='32' height='32' rx='8' fill='%2314111f'/%3E%3Cpath d='M7 9h8M11 9v11q0 4-4 3M17 23V9l3.5 6L24 9v14' fill='none' stroke='%23e2dcf5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='11' cy='9' r='1.8' fill='%23e2b84a'/%3E%3Ccircle cx='20.5' cy='15' r='1.8' fill='%23e2b84a'/%3E%3C/svg%3E">
+<script src="recursos/gsap.min.js" defer></script>
+<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("intro");setTimeout(()=>document.documentElement.classList.remove("intro"),1200)}</script>
+<meta name="description" content="Inscríbete a los cursos en modalidad web de JMD Learning: 1 curso por S/ 10 o 3 cursos por S/ 20, con pago por Yape.">
+<style>
+/* Inter (OFL) solo para equipos sin San Francisco: en Mac y iPhone manda la fuente del sistema. */
+@font-face{font-family:"Inter JMD";src:url(recursos/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --fondo:#f5f5f7;--superficie:#fff;--linea:#d2d2d7;--sep:#e5e5ea;--tinta:#1d1d1f;--suave:#6e6e73;--tenue:#86868b;
+  --azul:#0071e3;--azul-suave:color-mix(in srgb,var(--azul) 8%,transparent);--verde:#248a3d;--rojo:#d70015;--yape:#742284;
+  --pista:rgba(118,118,128,.12);--sombra:0 1px 1px rgba(0,0,0,.04),0 0 0 .5px rgba(0,0,0,.06);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --fondo:#000;--superficie:#1c1c1e;--linea:#3a3a3c;--sep:#38383a;--tinta:#f5f5f7;--suave:#a1a1a6;--tenue:#8e8e93;
+  --azul:#0a84ff;--verde:#30d158;--rojo:#ff453a;--yape:#c98be0;--pista:rgba(118,118,128,.24);--sombra:0 0 0 .5px rgba(255,255,255,.06);color-scheme:dark;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.47 -apple-system,BlinkMacSystemFont,"Inter JMD",system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;caret-color:var(--azul);accent-color:var(--azul)}
+::selection{background:color-mix(in srgb,var(--azul) 24%,transparent)}
+main{max-width:600px;margin:0 auto;padding:clamp(24px,6vh,64px) 24px 96px}
+@media (max-width:480px){main{padding-inline:20px}.marca{margin-bottom:32px}.pasos{margin:32px 0 20px}}
+html.intro .anim,html.intro #cursos,html.intro .pie{opacity:0}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+
+.marca{display:flex;align-items:center;gap:10px;margin:0 0 48px;font-weight:600;font-size:15px;letter-spacing:-.01em;text-decoration:none;width:max-content}
+.marca svg{width:32px;height:32px;border-radius:8px}
+@media (prefers-color-scheme:dark){.marca svg{box-shadow:0 0 0 1px rgba(255,255,255,.14)}}
+h1{font:700 clamp(32px,6.6vw,44px)/1.08 -apple-system,BlinkMacSystemFont,"Inter JMD",system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:-.022em;margin:0 0 16px}
+h1 em{font-style:normal;color:var(--azul)}
+.lead{color:var(--suave);font-size:18px;line-height:1.42;letter-spacing:-.014em;margin:0;max-width:52ch;text-wrap:pretty}
+
+.cabeza[hidden]{display:none}
+/* pasos con puntos */
+.pasos{display:flex;align-items:center;gap:16px;margin:40px 0 24px}
+.dots{display:flex;gap:6px;margin:0;padding:0;list-style:none}
+.dots button{appearance:none;border:0;padding:0;width:8px;height:8px;border-radius:4px;background:var(--linea);cursor:default;transition:width .3s cubic-bezier(.2,.8,.2,1),background .3s}
+.dots button.hecho{background:color-mix(in srgb,var(--azul) 45%,var(--linea));cursor:pointer}
+.dots button[aria-current=step]{width:26px;background:var(--azul)}
+.dots button.hecho:hover{background:var(--azul)}
+.pasoTxt{margin:0;font-size:13px;color:var(--tenue);font-variant-numeric:tabular-nums}
+.pasoTxt b{color:var(--tinta);font-weight:600}
+.paso[hidden]{display:none}
+html:not(.gsap) .paso{animation:entra .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes entra{from{opacity:0;transform:translateX(10px)}}
+.paso>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+.paso h2:focus{outline:0}
+h2{font-size:13px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--tenue);margin:0 0 14px}
+
+/* plan: control segmentado */
+.planes{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:11px;background:var(--pista)}
+.plan{appearance:none;border:0;background:transparent;color:var(--suave);font:inherit;border-radius:8px;padding:10px 12px;cursor:pointer;display:flex;justify-content:center;align-items:baseline;gap:8px;transition:background .2s,color .2s}
+.plan b{font-size:18px;color:var(--tinta)}
+.plan span{font-size:14px}
+.plan[aria-pressed=true]{background:var(--superficie);color:var(--tinta);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04),0 0 0 .5px rgba(0,0,0,.04)}
+@media (prefers-color-scheme:dark){.plan[aria-pressed=true]{background:#636366}}
+
+/* listas de opciones (cursos y medios de pago) */
+.lista{margin-top:16px;background:var(--superficie);border-radius:12px;box-shadow:var(--sombra);overflow:hidden}
+.curso,.medio{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;position:relative;cursor:pointer;transition:background .2s}
+.curso+.curso::before,.medio+.medio::before{content:"";position:absolute;top:0;left:48px;right:0;border-top:1px solid var(--sep)}
+.curso:hover,.medio:hover{background:color-mix(in srgb,var(--tinta) 3%,transparent)}
+.curso input,.medio input{appearance:none;flex:none;width:20px;height:20px;margin:2px 0 0;border:1.5px solid color-mix(in srgb,var(--tinta) 28%,transparent);border-radius:50%;display:grid;place-items:center;transition:border-color .2s,background .2s}
+.curso input[type=checkbox]{border-radius:6px}
+.curso input:checked,.medio input:checked{border-color:var(--azul);background:var(--azul)}
+.curso input:checked::after,.medio input:checked::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--superficie)}
+.curso input[type=checkbox]:checked::after{width:9px;height:5px;border-radius:0;background:transparent;border:2px solid var(--superficie);border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.curso strong,.medio strong{display:block;font-weight:600;line-height:1.35}
+.curso p{display:none;margin:3px 0 0;color:var(--suave);font-size:14.5px;text-wrap:pretty}
+.curso.abierto p{display:block}
+.curso ul{display:none;margin:10px 0 0;padding:0;list-style:none;font-size:14px;color:var(--suave)}
+.curso.abierto ul{display:grid;gap:4px}
+.curso li{padding-left:18px;position:relative}
+.curso li::before{content:"";position:absolute;left:2px;top:.6em;width:8px;height:2px;border-radius:1px;background:var(--azul)}
+.cuenta{margin:12px 0 0;font-size:14px;color:var(--suave)}
+.cuenta:empty{display:none}
+.medio span{display:block;color:var(--suave);font-size:14.5px;margin-top:2px}
+.medio .texto{flex:1;min-width:0}
+.marcas{display:flex;gap:6px;flex:none;align-self:center}
+.marcas i{display:grid;place-items:center;width:42px;height:28px;border-radius:6px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.marcas svg{width:30px;height:auto}
+.marcas .mc svg{width:24px}
+.marcas img{height:20px;width:auto}
+@media (max-width:480px){.medio{flex-wrap:wrap}.marcas{width:100%;padding-left:32px;align-self:auto}}
+
+/* Yape con captura */
+.yape{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:14px;padding:14px 16px;background:var(--superficie);border-radius:12px;box-shadow:var(--sombra)}
+.yape .num{font-size:24px;font-weight:650;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.yape small{display:block;color:var(--yape);font-weight:600;font-size:13px}
+.indica{margin:14px 0;color:var(--suave);font-size:14.5px}
+.adjuntar{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:1.5px dashed color-mix(in srgb,var(--yape) 55%,transparent);color:var(--yape);padding:16px;border-radius:12px;font-weight:600;cursor:pointer;transition:background .2s}
+.adjuntar:hover{background:color-mix(in srgb,var(--yape) 6%,transparent)}
+.adjuntar svg{width:20px;height:20px}
+#foto{position:absolute;width:1px;height:1px;opacity:0}
+.vista{display:none;gap:12px;align-items:center;margin-top:12px;font-size:14px;color:var(--suave)}
+.vista img{width:64px;height:92px;object-fit:cover;border-radius:8px;border:1px solid var(--linea)}
+
+/* datos */
+label.campo{display:block;margin:0 0 16px;font-weight:600;font-size:14px}
+label.campo small{font-weight:400;color:var(--tenue)}
+input[type=text],input[type=email],input[type=tel]{display:block;width:100%;margin-top:6px;padding:13px 14px;border-radius:10px;border:1px solid var(--linea);background:var(--superficie);color:var(--tinta);font:inherit;font-weight:400;transition:border-color .2s,box-shadow .2s}
+input::placeholder{color:var(--tenue)}
+input[type=text]:hover,input[type=email]:hover,input[type=tel]:hover{border-color:color-mix(in srgb,var(--tinta) 25%,var(--linea))}
+:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+input[type=text]:focus-visible,input[type=email]:focus-visible,input[type=tel]:focus-visible{outline:0;border-color:var(--azul);box-shadow:0 0 0 3px color-mix(in srgb,var(--azul) 18%,transparent)}
+.curso:has(input:focus-visible),.medio:has(input:focus-visible){outline:3px solid color-mix(in srgb,var(--azul) 50%,transparent);outline-offset:-3px}
+.trampa{position:absolute;left:-9999px}
+
+/* cierre */
+.pie{position:sticky;bottom:0;margin-top:32px;padding:16px 0 calc(16px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--fondo) 16px);z-index:2}
+.acciones{display:flex;gap:10px}
+.acciones .pri{flex:1}
+.atras{flex:none;background:var(--superficie);color:var(--tinta);box-shadow:var(--sombra);padding:0 20px;font-size:16px;font-weight:500}
+.atras:hover{background:color-mix(in srgb,var(--tinta) 4%,var(--superficie))}
+.atras[hidden]{display:none}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px;padding-top:6px}
+.total span{color:var(--suave)}
+.total b{font-size:24px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+button,.boton{font:600 16px/1 system-ui,-apple-system,sans-serif;border:0;border-radius:12px;cursor:pointer}
+.sec{background:var(--pista);color:var(--azul);padding:9px 14px;font-size:14px;border-radius:980px}
+.sec:hover{background:color-mix(in srgb,var(--pista) 100%,rgba(118,118,128,.1))}
+.pri{background:var(--azul);color:#fff;width:100%;font-size:17px;padding:16px;transition:filter .2s,transform .1s}
+
+.pri:hover{filter:brightness(1.06)}
+@media (prefers-color-scheme:dark){.pri{background:#0071e3}}
+.pri:active{transform:translateY(1px)}
+.pri:disabled{opacity:.55;cursor:progress}
+.seguro{margin:12px 0 0;color:var(--tenue);font-size:13px;text-align:center;text-wrap:balance}
+.seguro svg{width:13px;height:13px;vertical-align:-2px;margin-right:5px}
+.error{color:var(--rojo);font-weight:600;font-size:14.5px;margin:0 0 10px}
+.error:empty{display:none}
+
+/* pantallas finales */
+.ok{text-align:center;padding:64px 0 8px}
+.ok .check{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin:0 auto 24px;background:color-mix(in srgb,var(--verde) 14%,transparent);color:var(--verde)}
+.ok .check svg{width:28px;height:28px}
+.ok h2{font-size:30px;font-weight:700;line-height:1.1;letter-spacing:-.025em;text-transform:none;color:var(--tinta);margin:0 0 10px}
+.ok p{color:var(--suave);max-width:44ch;margin:0 auto 10px}
+.entrar{display:inline-block;margin:14px 0 6px;background:var(--verde);color:#fff;text-decoration:none;border-radius:12px;padding:15px 26px;font-weight:600}
+@media (prefers-color-scheme:dark){.entrar{color:#000}}
+.codigo{font-size:13px;color:var(--tenue);font-variant-numeric:tabular-nums}
+footer{color:var(--tenue);font-size:13px;text-align:center;margin-top:48px}
+/* escritorio: dos columnas, el título queda fijo a la izquierda y los pasos a la derecha */
+@media (min-width:960px){
+  main{max-width:1160px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);column-gap:clamp(56px,7vw,120px);align-items:start;padding-top:clamp(48px,11vh,120px);padding-inline:40px}
+  .marca{grid-column:1;grid-row:1}
+  .cabeza,.cabeza[hidden]{display:block;grid-column:1;grid-row:2;position:sticky;top:48px}
+  h1{font-size:clamp(44px,4.4vw,60px);line-height:1.04;letter-spacing:-.03em;margin-bottom:20px}
+  .lead{font-size:19px;max-width:30ch}
+  #form,.ok{grid-column:2;grid-row:1 / span 3}
+  .pasos{margin-top:4px}
+  .ok{padding-top:24px}
+  .pie{margin-top:8px}
+  footer{grid-column:1 / -1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <a class="marca anim" href="https://jmd-learn.online/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14111f"/><path d="M7 9h8M11 9v11q0 4-4 3M17 23V9l3.5 6L24 9v14" fill="none" stroke="#e2dcf5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="9" r="1.8" fill="#e2b84a"/><circle cx="20.5" cy="15" r="1.8" fill="#e2b84a"/></svg>JMD Learning</a>
+  <div class="cabeza" id="cabeza">
+  <h1 class="anim">Aprende a tu ritmo, <em>en video</em></h1>
+  <p class="lead anim" id="lead">Cursos cortos con videos paso a paso y un repositorio con todos los ejemplos. Entras apenas confirmamos tu Yape.</p>
+  </div>
+
+  <form id="form" novalidate>
+    <div class="pasos anim">
+      <ol class="dots" aria-label="Pasos de la inscripción">
+        <li><button type="button" data-paso="1" aria-label="Paso 1: tu plan" aria-current="step"></button></li>
+        <li><button type="button" data-paso="2" aria-label="Paso 2: pago"></button></li>
+        <li><button type="button" data-paso="3" aria-label="Paso 3: tus datos"></button></li>
+      </ol>
+      <p class="pasoTxt" id="pasoTxt" aria-live="polite"><b>Paso 1</b> de 3</p>
+    </div>
+
+    <div class="paso" data-paso="1">
+      <h2 tabindex="-1">Tu plan</h2>
+      <div class="planes anim" role="group" aria-label="Plan">
+        <button type="button" class="plan" data-n="1" aria-pressed="true"><span>1 curso</span><b id="p1">S/ 10</b></button>
+        <button type="button" class="plan" data-n="3" aria-pressed="false"><span id="p3t">3 cursos</span><b id="p3">S/ 20</b></button>
+      </div>
+      <div class="lista" id="cursos"></div>
+      <p class="cuenta" id="cuenta" aria-live="polite"></p>
+    </div>
+
+    <div class="paso" data-paso="2" hidden>
+      <h2 id="tituloPago" tabindex="-1">Pago con Yape</h2>
+      <div class="lista" id="medios" role="radiogroup" aria-label="Medio de pago" hidden>
+        <label class="medio"><input type="radio" name="medio" value="culqi" checked>
+          <div class="texto"><strong>Tarjeta o Yape en línea</strong><span>Pagas aquí y entras al aula al instante.</span></div>
+          <div class="marcas" aria-label="Visa, Mastercard y Yape"><i><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 324.68"><path fill="#1434cb" d="m651.19.5c-70.93,0-134.32,36.77-134.32,104.69,0,77.9,112.42,83.28,112.42,122.42,0,16.48-18.88,31.23-51.14,31.23-45.77,0-79.98-20.61-79.98-20.61l-14.64,68.55s39.41,17.41,91.73,17.41c77.55,0,138.58-38.57,138.58-107.66,0-82.32-112.89-87.54-112.89-123.86,0-12.91,15.5-27.05,47.66-27.05,36.29,0,65.89,14.99,65.89,14.99l14.33-66.2S696.61.5,651.18.5h0ZM2.22,5.5L.5,15.49s29.84,5.46,56.72,16.36c34.61,12.49,37.07,19.77,42.9,42.35l63.51,244.83h85.14L379.93,5.5h-84.94l-84.28,213.17-34.39-180.7c-3.15-20.68-19.13-32.48-38.68-32.48,0,0-135.41,0-135.41,0Zm411.87,0l-66.63,313.53h81L494.85,5.5h-80.76Zm451.76,0c-19.53,0-29.88,10.46-37.47,28.73l-118.67,284.8h84.94l16.43-47.47h103.48l9.99,47.47h74.95L934.12,5.5h-68.27Zm11.05,84.71l25.18,117.65h-67.45l42.28-117.65h0Z"/></svg></i><i class="mc"><svg aria-hidden="true" focusable="false" viewBox="0 0 1000 618"><path fill="#EB001B" d="m308,0a309,309 0 1,0 2,0z"/><path fill="#F79E1B" d="m690,0a309,309 0 1,0 2,0z"/><path fill="#FF5F00" d="m500,66a309,309 0 0,0 0,486 309,309 0 0,0 0-486"/></svg></i><i><img alt="" src="data:image/webp;base64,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"></i></div></label>
+        <label class="medio"><input type="radio" name="medio" value="captura">
+          <div class="texto"><strong>Yapear y adjuntar la captura</strong><span>Revisamos tu Yape y te escribimos por WhatsApp en unas horas.</span></div></label>
+      </div>
+      <div id="bloqueCaptura">
+        <div class="yape">
+          <div><small>Yape</small><div class="num" id="yape">986 149 476</div></div>
+          <button type="button" class="sec" id="copiar">Copiar número</button>
+        </div>
+        <p class="indica">Yapea el monto exacto, <b id="monto">S/ 10</b>, y adjunta la captura donde se vean el monto, la fecha y el número de operación.</p>
+        <label class="adjuntar" for="foto" id="btnFoto">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.1 12.2 20.3a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+          <span id="btnFotoTxt">Adjuntar captura del Yape</span>
+        </label>
+        <input type="file" id="foto" accept="image/*">
+        <div class="vista" id="vista"><img id="vistaImg" alt="Vista previa de tu captura de Yape"><span id="vistaTxt"></span></div>
+        <label class="campo" style="margin-top:16px">Número de operación <small>· opcional, ayuda a confirmar más rápido</small>
+          <input type="text" name="operacion" inputmode="numeric" maxlength="20" autocomplete="off"></label>
+      </div>
+    </div>
+
+    <div class="paso" data-paso="3" hidden>
+      <h2 tabindex="-1">Tus datos</h2>
+      <label class="campo">Nombre y apellido<input type="text" name="nombre" maxlength="80" autocomplete="name" required></label>
+      <label class="campo">Correo <small>· con él entras al aula</small><input type="email" name="email" maxlength="120" autocomplete="email" inputmode="email" required></label>
+      <label class="campo">WhatsApp <small>· ahí te mandamos tu enlace de acceso</small><input type="tel" name="telefono" maxlength="20" autocomplete="tel" placeholder="987 654 321" required></label>
+      <label class="trampa" aria-hidden="true">Sitio web<input type="text" name="sitio" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    <div class="pie">
+      <div class="total"><span id="resumen">Total</span><b id="montoCulqi">S/ 10</b></div>
+      <p class="error" id="error" role="alert"></p>
+      <div class="acciones">
+        <button class="boton atras" id="atras" type="button" hidden>Atrás</button>
+        <button class="boton pri" id="enviar" type="submit">Continuar</button>
+      </div>
+      <p class="seguro" id="bloqueCulqi" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Pago seguro con Culqi. Tus datos de tarjeta no pasan por nosotros.</p>
+    </div>
+  </form>
+
+  <section class="ok" id="listo" hidden>
+    <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg></div>
+    <h2>¡Recibimos tu inscripción!</h2>
+    <p>Revisamos tu Yape y te escribimos por WhatsApp con tu enlace de acceso al aula. Suele tomar unas horas.</p>
+    <p>¿Dudas? Escríbenos al <a id="wa" href="#">WhatsApp 986 149 476</a>.</p>
+  </section>
+
+  <section class="ok" id="pagado" hidden>
+    <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg></div>
+    <h2>¡Pago aprobado!</h2>
+    <p id="pagadoTxt"></p>
+    <a class="entrar" id="pagadoBtn" hidden>Entrar al aula</a>
+    <p class="codigo" id="pagadoCod"></p>
+    <p>¿Dudas? Escríbenos al <a id="wa2" href="#">WhatsApp</a>.</p>
+  </section>
+
+  <footer><a href="https://jmd-learn.online/">jmd-learn.online</a></footer>
+</main>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  let ultimo = null, cfg = null, plan = 1, archivo = null, medio = 'captura', dispositivo = '', paso = 1, alcanzado = 1;
+  const montoPlan = () => plan === 1 ? cfg.precio_uno : cfg.precio_paquete;
+  const cargarScript = src => new Promise((ok, mal) => {
+    if (document.querySelector(`script[src="${src}"]`)) return ok();
+    const sc = document.createElement('script'); sc.src = src; sc.onload = () => ok(); sc.onerror = () => mal(new Error('No se pudo cargar ' + src));
+    document.head.append(sc);
+  });
+  const soles = n => 'S/ ' + n;
+
+  // Movimiento con GSAP (servido desde /recursos). Sin GSAP o con «reducir movimiento» todo queda quieto y en su sitio.
+  const mov = () => !!window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const domListo = new Promise(ok => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', ok) : ok());
+  let abiertoAntes = null, montoAntes = null;
+  function entrada() {
+    const raiz = document.documentElement;
+    if (!mov()) { raiz.classList.remove('intro'); return; }
+    raiz.classList.add('gsap');
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    tl.fromTo('.anim', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .7, stagger: .07, clearProps: 'transform' }, 0)
+      .add(() => raiz.classList.remove('intro'), 0)
+      .fromTo('#cursos .curso', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .5, stagger: .05, clearProps: 'transform' }, .3)
+      .fromTo('.pie', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .5, clearProps: 'transform' }, .45);
+  }
+  function sacudir(el) { if (mov()) gsap.fromTo(el, { x: -8 }, { x: 0, duration: .6, ease: 'elastic.out(1, .35)' }); }
+  function celebrar(sec) {
+    if (!mov()) return;
+    const check = sec.querySelector('.check'), trazo = sec.querySelector('.check path'), largo = trazo.getTotalLength();
+    gsap.timeline({ defaults: { ease: 'power3.out' } })
+      .fromTo(check, { scale: .4, opacity: 0 }, { scale: 1, opacity: 1, duration: .55, ease: 'back.out(2.2)' })
+      .fromTo(trazo, { strokeDasharray: largo, strokeDashoffset: largo }, { strokeDashoffset: 0, duration: .45, ease: 'power2.inOut' }, '-=.2')
+      .fromTo(sec.querySelectorAll(':scope > :not(.check)'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .5, stagger: .07, clearProps: 'transform' }, '-=.25');
+  }
+
+  function pintar() {
+    const sel = [...document.querySelectorAll('.curso input:checked')];
+    // El detalle se abre solo en el último curso que tocaste (si sigue elegido), así la lista no crece.
+    if (!ultimo || !ultimo.checked) ultimo = sel[sel.length - 1] || null;
+    document.querySelectorAll('.curso').forEach(c => { const i = c.querySelector('input'); c.classList.toggle('si', i.checked); c.classList.toggle('abierto', i === ultimo); });
+    if (ultimo !== abiertoAntes) {
+      if (ultimo && abiertoAntes !== null && mov()) gsap.fromTo(ultimo.closest('.curso').querySelectorAll('p, li'), { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: .4, stagger: .04, ease: 'power2.out', clearProps: 'transform' });
+      abiertoAntes = ultimo;
+    }
+    document.querySelectorAll('.curso input').forEach(i => { i.type = plan === 1 ? 'radio' : 'checkbox'; });
+    const falta = plan - sel.length;
+    $('#cuenta').textContent = plan === 1
+      ? (sel.length ? '' : 'Elige 1 curso.')
+      : (falta > 0 ? `Elegiste ${sel.length} de 3. Te falta${falta > 1 ? 'n' : ''} ${falta}.` : 'Listo: 3 cursos elegidos.');
+    $('#monto').textContent = soles(montoPlan());
+    $('#montoCulqi').textContent = soles(montoPlan());
+    if (montoAntes !== null && montoAntes !== montoPlan() && mov()) gsap.fromTo('#montoCulqi', { yPercent: -60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .4, ease: 'power3.out' });
+    montoAntes = montoPlan();
+    $('#resumen').textContent = sel.length ? (plan === 1 ? sel[0].dataset.corto : `${plan} cursos`) : 'Total';
+    $('#enviar').textContent = paso < 3 ? 'Continuar' : medio === 'culqi' ? 'Pagar ' + soles(montoPlan()) : 'Enviar inscripción';
+    $('#bloqueCulqi').hidden = !(paso === 3 && medio === 'culqi');
+  }
+
+  const nombrePaso = () => ['Tu plan', $('#tituloPago').textContent, 'Tus datos'][paso - 1];
+  function irPaso(n, enfocar = true) {
+    const dir = n >= paso ? 1 : -1;
+    paso = n; alcanzado = Math.max(alcanzado, n);
+    document.querySelectorAll('.paso').forEach(d => { d.hidden = +d.dataset.paso !== n; });
+    document.querySelectorAll('.dots button').forEach(b => {
+      const k = +b.dataset.paso;
+      b.toggleAttribute('aria-current', k === n); if (k === n) b.setAttribute('aria-current', 'step');
+      b.classList.toggle('hecho', k !== n && k <= alcanzado);
+      b.disabled = k > alcanzado;
+    });
+    $('#pasoTxt').innerHTML = `<b>Paso ${n}</b> de 3 · ${nombrePaso()}`;
+    $('#cabeza').hidden = n > 1;
+    $('#atras').hidden = n === 1;
+    $('#error').textContent = '';
+    pintar();
+    if (enfocar && mov()) {
+      const el = document.querySelector(`.paso[data-paso="${n}"]`);
+      gsap.fromTo(el, { opacity: 0, x: 32 * dir }, { opacity: 1, x: 0, duration: .5, ease: 'power3.out', clearProps: 'transform' });
+      gsap.fromTo(el.querySelectorAll('.lista > *, .campo, .yape, .indica, .adjuntar'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .4, stagger: .04, delay: .08, ease: 'power2.out', clearProps: 'transform' });
+      gsap.fromTo('#pasoTxt', { opacity: 0 }, { opacity: 1, duration: .3 });
+    }
+    if (enfocar) {
+      window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      document.querySelector(`.paso[data-paso="${n}"] h2`).focus({ preventScroll: true });
+    }
+  }
+
+  // Valida el paso actual; devuelve el mensaje de error o '' si está bien.
+  function revisarPaso(n) {
+    const f = $('#form');
+    if (n === 1) { const k = document.querySelectorAll('.curso input:checked').length; if (k !== plan) return plan === 1 ? 'Elige 1 curso.' : `Elige exactamente ${plan} cursos.`; }
+    if (n === 2 && medio === 'captura' && !archivo) return 'Adjunta la captura de tu Yape.';
+    if (n === 3) {
+      if (f.nombre.value.trim().split(/\s+/).length < 2) { f.nombre.focus(); return 'Escribe tu nombre y apellido.'; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim())) { f.email.focus(); return 'Revisa tu correo.'; }
+      if (f.telefono.value.replace(/\D/g, '').length < 9) { f.telefono.focus(); return 'Escribe tu número de WhatsApp.'; }
+    }
+    return '';
+  }
+
+  function elegirMedio(m) {
+    medio = m;
+    $('#bloqueCaptura').hidden = m === 'culqi';
+    $('#tituloPago').textContent = cfg.culqi_publica ? 'Cómo pagas' : 'Pago con Yape';
+    pintar();
+  }
+
+  function elegirPlan(n) {
+    plan = n;
+    document.querySelectorAll('.plan').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === n)));
+    const marcados = [...document.querySelectorAll('.curso input:checked')];
+    if (n === 1) marcados.slice(1).forEach(i => { i.checked = false; });
+    pintar();
+  }
+
+  async function iniciar() {
+    cfg = await (await fetch('api/cursos')).json();
+    $('#p1').textContent = soles(cfg.precio_uno);
+    $('#p3').textContent = soles(cfg.precio_paquete);
+    $('#p3t').textContent = `${cfg.cursos_paquete} cursos`;
+    document.querySelectorAll('.plan')[1].dataset.n = cfg.cursos_paquete;
+    $('#yape').textContent = cfg.yape;
+    $('#wa').href = 'https://wa.me/' + cfg.whatsapp;
+    $('#wa').textContent = 'WhatsApp ' + cfg.yape;
+    const caja = $('#cursos');
+    cfg.cursos.forEach((c, i) => {
+      const l = document.createElement('label');
+      l.className = 'curso';
+      l.innerHTML = '<input name="cursos" type="radio"><div><strong></strong><p></p><ul></ul></div>';
+      const inp = l.querySelector('input');
+      inp.value = c.id; inp.dataset.corto = c.corto;
+      if (i === 0) inp.checked = true;
+      l.querySelector('strong').textContent = c.titulo;
+      l.querySelector('p').textContent = c.descripcion;
+      (c.incluye || []).forEach(t => { const li = document.createElement('li'); li.textContent = t; l.querySelector('ul').append(li); });
+      inp.addEventListener('change', () => {
+        if (plan > 1) {
+          const sel = [...document.querySelectorAll('.curso input:checked')];
+          if (sel.length > plan) { inp.checked = false; $('#cuenta').textContent = `Ya elegiste ${plan}. Quita uno para cambiarlo.`; return; }
+        }
+        if (inp.checked) ultimo = inp;
+        pintar();
+      });
+      caja.append(l);
+    });
+    document.querySelectorAll('.plan').forEach(b => b.addEventListener('click', () => elegirPlan(+b.dataset.n)));
+    $('#wa2').href = 'https://wa.me/' + cfg.whatsapp;
+    if (cfg.culqi_publica) {
+      $('#medios').hidden = false;
+      $('#lead').textContent = 'Cursos cortos con videos paso a paso y un repositorio con todos los ejemplos. Paga con tarjeta o Yape y entras al instante.';
+      document.querySelectorAll('input[name=medio]').forEach(i => i.addEventListener('change', () => elegirMedio(i.value)));
+      elegirMedio('culqi');
+      // El 3DS de Culqi pide una huella del dispositivo antes del primer cobro (si no carga, se cobra sin ella).
+      cargarScript('https://3ds.culqi.com').then(() => { Culqi3DS.publicKey = cfg.culqi_publica; return Culqi3DS.generateDevice(); })
+        .then(d => { dispositivo = String(d || ''); }).catch(() => {});
+    } else elegirMedio('captura');
+    document.querySelectorAll('.dots button').forEach(b => b.addEventListener('click', () => { if (+b.dataset.paso <= alcanzado && +b.dataset.paso !== paso) irPaso(+b.dataset.paso); }));
+    $('#atras').addEventListener('click', () => irPaso(paso - 1));
+    irPaso(1, false);
+    await domListo;
+    entrada();
+  }
+
+  function datosAlumno(f) {
+    return { nombre: f.nombre.value, email: f.email.value.trim(), telefono: f.telefono.value, sitio: f.sitio.value,
+      cursos: [...document.querySelectorAll('.curso input:checked')].map(i => i.value) };
+  }
+
+  function mostrarPago(j) {
+    $('#form').hidden = true; $('#pagado').hidden = false; $('#cabeza').hidden = true;
+    const btn = $('#pagadoBtn');
+    if (j.inscrito && j.enlace && /^https?:\/\//.test(j.enlace)) {
+      $('#pagadoTxt').textContent = 'Ya estás inscrito. Entra al aula con este botón: el enlace vale 7 días y al abrirlo quedas conectado.';
+      btn.href = j.enlace; btn.hidden = false;
+    } else if (j.inscrito) {
+      $('#pagadoTxt').textContent = 'Ya tenías cuenta: entra al aula con tu correo y tu contraseña. Tus cursos nuevos ya aparecen ahí.';
+      btn.href = 'https://jmd-learn.online/'; btn.textContent = 'Ir al aula'; btn.hidden = false;
+    } else {
+      $('#pagadoTxt').textContent = 'Recibimos tu pago. Te inscribimos en unos minutos y te escribimos por WhatsApp con tu enlace de acceso.';
+    }
+    $('#pagadoCod').textContent = j.cargo ? 'Código de pago: ' + j.cargo : '';
+    celebrar($('#pagado'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Manda el token al servidor; si el banco pide autenticarse (3DS), la corre y vuelve a mandar.
+  async function enviarPago(token, auth3ds) {
+    const f = $('#form'), err = $('#error'), btn = $('#enviar');
+    btn.disabled = true; btn.textContent = 'Procesando tu pago…';
+    try {
+      const r = await fetch('api/pago', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...datosAlumno(f), token, auth3ds, dispositivo }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'No pudimos procesar tu pago. Intenta de nuevo.');
+      if (j.necesita_3ds) { await autenticar3DS(token); return; }
+      mostrarPago(j);
+    } catch (x) { err.textContent = x.message; }
+    finally { btn.disabled = false; pintar(); }
+  }
+
+  async function autenticar3DS(token) {
+    await cargarScript('https://3ds.culqi.com');
+    const f = $('#form');
+    Culqi3DS.publicKey = cfg.culqi_publica;
+    Culqi3DS.settings = { charge: { totalAmount: montoPlan() * 100, returnUrl: location.href, currency: 'PEN' }, card: { email: f.email.value.trim() } };
+    Culqi3DS.options = { showModal: true, showLoading: true, showIcon: true, closeModalAction() {}, style: { btnColor: '#4d6bfe', btnTextColor: '#ffffff' } };
+    await new Promise(ok => {
+      const alRecibir = async ev => {
+        if (ev.origin !== location.origin || !ev.data || typeof ev.data !== 'object') return;
+        if (ev.data.parameters3DS) { window.removeEventListener('message', alRecibir); await enviarPago(token, ev.data.parameters3DS); ok(); }
+        else if (ev.data.error) { window.removeEventListener('message', alRecibir); $('#error').textContent = 'Tu banco no confirmó el pago: ' + ev.data.error; ok(); }
+      };
+      window.addEventListener('message', alRecibir);
+      $('#enviar').textContent = 'Confirma el pago con tu banco…';
+      Culqi3DS.initAuthentication(token);
+    });
+  }
+
+  async function abrirCulqi() {
+    const err = $('#error');
+    try { await cargarScript('https://checkout.culqi.com/js/v4'); }
+    catch { err.textContent = 'No se pudo abrir el pago en línea. Revisa tu conexión o elige «Yapear y adjuntar la captura».'; return; }
+    Culqi.publicKey = cfg.culqi_publica;
+    Culqi.settings({ title: 'JMD Learning', currency: 'PEN', amount: montoPlan() * 100 });
+    Culqi.options({ lang: 'es', installments: false,
+      paymentMethods: { tarjeta: true, yape: true, bancaMovil: false, agente: false, billetera: false, cuotealo: false } });
+    window.culqi = () => {
+      if (Culqi.token) { const t = Culqi.token.id; Culqi.close(); enviarPago(t); }
+      else if (Culqi.error) { err.textContent = Culqi.error.user_message || 'No se pudo procesar el pago.'; }
+    };
+    Culqi.open();
+  }
+
+  $('#copiar').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(cfg.yape.replace(/\s/g, '')); $('#copiar').textContent = '¡Copiado!'; }
+    catch { $('#copiar').textContent = cfg.yape; }
+    setTimeout(() => { $('#copiar').textContent = 'Copiar número'; }, 2000);
+  });
+
+  // La captura se achica a JPEG en el navegador (también convierte HEIC en los iPhone que lo decodifican).
+  async function comprimir(f) {
+    const url = URL.createObjectURL(f);
+    try {
+      const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = url; });
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      return await new Promise(ok => c.toBlob(b => ok(b), 'image/jpeg', 0.85));
+    } catch { return null; } finally { URL.revokeObjectURL(url); }
+  }
+
+  $('#foto').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    $('#error').textContent = '';
+    if (!f) return;
+    let b = await comprimir(f);
+    if (!b) {
+      if (/^image\/(jpeg|png|webp)$/.test(f.type) && f.size <= 6 * 1024 * 1024) b = f;
+      else { archivo = null; $('#error').textContent = 'No pudimos leer esa imagen. Toma una captura de pantalla de tu Yape y adjúntala.'; return; }
+    }
+    archivo = b;
+    $('#vistaImg').src = URL.createObjectURL(b);
+    $('#vistaTxt').textContent = 'Captura lista (' + Math.max(1, Math.round(b.size / 1024)) + ' KB).';
+    $('#vista').style.display = 'flex';
+    $('#btnFotoTxt').textContent = 'Cambiar captura';
+  });
+
+  $('#form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const err = $('#error'); err.textContent = '';
+    const f = e.target;
+    const sel = [...document.querySelectorAll('.curso input:checked')].map(i => i.value);
+    const mal = revisarPaso(paso);
+    if (mal) { err.textContent = mal; sacudir(err); return; }
+    if (paso < 3) { irPaso(paso + 1); return; }
+    for (const k of [1, 2]) { const m = revisarPaso(k); if (m) { irPaso(k); $('#error').textContent = m; return; } }
+    if (medio === 'culqi') { abrirCulqi(); return; }
+    const d = new FormData();
+    ['nombre', 'email', 'telefono', 'operacion', 'sitio'].forEach(k => d.append(k, f[k].value));
+    sel.forEach(c => d.append('cursos', c));
+    d.append('foto', archivo, 'yape.jpg');
+    const btn = $('#enviar'); btn.disabled = true; btn.textContent = 'Enviando…';
+    try {
+      const r = await fetch('api/solicitud', { method: 'POST', body: d });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'No pudimos enviar tu inscripción. Intenta de nuevo.');
+      f.hidden = true; $('#listo').hidden = false; $('#cabeza').hidden = true; celebrar($('#listo')); window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (x) {
+      err.textContent = x.message;
+    } finally { btn.disabled = false; pintar(); }
+  });
+
+  iniciar().catch(() => { document.documentElement.classList.remove('intro'); $('#error').textContent = 'No se pudo cargar la lista de cursos. Recarga la página.'; });
+})();
+</script>
+</body>
+</html>
